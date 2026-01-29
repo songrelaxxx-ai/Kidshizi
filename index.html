@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童识字小报生成器</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <h1>儿童识字小报生成器</h1>
+        <button id="settings-btn" class="icon-btn" title="设置">⚙️</button>
+    </header>
+
+    <!-- 主要内容区 -->
+    <main class="container">
+        <!-- 步骤 1: 输入基本信息 -->
+        <section id="step-1" class="step active">
+            <h2>第一步：选择场景和标题</h2>
+
+            <div class="form-group">
+                <label for="theme-select">选择场景/主题</label>
+                <select id="theme-select">
+                    <option value="">请选择...</option>
+                    <!-- 选项会从主题模板动态加载 -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="title-select">选择推荐标题</label>
+                <select id="title-select">
+                    <option value="">选择推荐标题或自定义...</option>
+                </select>
+                <small>选择推荐标题可快速开始，也可自定义</small>
+            </div>
+
+            <div class="form-group">
+                <label for="title-input">小报标题</label>
+                <input type="text" id="title-input" placeholder="例如：《走进超市》">
+                <small>建议使用 2-6 个字的标题</small>
+            </div>
+
+            <button id="next-to-vocabulary" class="primary-btn">下一步：选择词汇 →</button>
+        </section>
+
+        <!-- 步骤 2: 选择和编辑词汇 -->
+        <section id="step-2" class="step">
+            <h2>第二步：选择识字词汇</h2>
+
+            <div class="vocabulary-controls">
+                <div class="vocabulary-actions">
+                    <button id="select-all-btn" class="action-btn">✅ 全选所有</button>
+                    <button id="clear-all-btn" class="action-btn">❌ 清空所有</button>
+                </div>
+                <span id="vocabulary-count" class="count-label">已选 0 个词汇</span>
+            </div>
+
+            <div class="vocabulary-categories">
+                <!-- 核心角色与设施 -->
+                <div class="category">
+                    <div class="category-header">
+                        <h3>核心角色与设施</h3>
+                        <div class="category-actions">
+                            <button class="category-btn" data-category="1" data-action="select">全选</button>
+                            <button class="category-btn" data-category="1" data-action="clear">清空</button>
+                        </div>
+                    </div>
+                    <div id="vocab-category-1" class="vocab-list"></div>
+                </div>
+
+                <!-- 常见物品/工具 -->
+                <div class="category">
+                    <div class="category-header">
+                        <h3>常见物品/工具</h3>
+                        <div class="category-actions">
+                            <button class="category-btn" data-category="2" data-action="select">全选</button>
+                            <button class="category-btn" data-category="2" data-action="clear">清空</button>
+                        </div>
+                    </div>
+                    <div id="vocab-category-2" class="vocab-list"></div>
+                </div>
+
+                <!-- 环境与装饰 -->
+                <div class="category">
+                    <div class="category-header">
+                        <h3>环境与装饰</h3>
+                        <div class="category-actions">
+                            <button class="category-btn" data-category="3" data-action="select">全选</button>
+                            <button class="category-btn" data-category="3" data-action="clear">清空</button>
+                        </div>
+                    </div>
+                    <div id="vocab-category-3" class="vocab-list"></div>
+                </div>
+            </div>
+
+            <div class="step-actions">
+                <button id="back-to-step1" class="secondary-btn">← 上一步</button>
+                <button id="next-to-generate" class="primary-btn">下一步：生成小报 →</button>
+            </div>
+        </section>
+
+        <!-- 步骤 3: 生成和查看结果 -->
+        <section id="step-3" class="step">
+            <h2>第三步：生成识字小报</h2>
+
+            <div id="preview-section" class="preview-section">
+                <h3>提示词预览</h3>
+                <div id="prompt-preview" class="prompt-preview"></div>
+            </div>
+
+            <div class="generation-controls">
+                <div class="form-group inline">
+                    <label for="aspect-ratio">图片比例</label>
+                    <select id="aspect-ratio">
+                        <option value="3:4" selected>3:4 (竖版 A4)</option>
+                        <option value="1:1">1:1 (方形)</option>
+                        <option value="9:16">9:16 (手机竖版)</option>
+                    </select>
+                </div>
+
+                <div class="form-group inline">
+                    <label for="resolution">分辨率</label>
+                    <select id="resolution">
+                        <option value="1K" selected>1K</option>
+                        <option value="2K">2K</option>
+                        <option value="4K">4K</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="generate-btn" class="primary-btn large-btn">🎨 开始生成</button>
+
+            <!-- 生成进度 -->
+            <div id="progress-section" class="progress-section hidden">
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                <p id="progress-text" class="progress-text">正在生成中...</p>
+            </div>
+
+            <!-- 结果展示 -->
+            <div id="result-section" class="result-section hidden">
+                <h3>生成结果</h3>
+                <div class="result-image-container">
+                    <img id="result-image" src="" alt="生成的识字小报">
+                </div>
+                <div class="result-actions">
+                    <button id="download-btn" class="primary-btn">⬇️ 下载图片</button>
+                    <button id="regenerate-btn" class="secondary-btn">🔄 重新生成</button>
+                    <button id="new-create-btn" class="secondary-btn">📄 创建新的小报</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 设置弹窗 -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ 设置</h2>
+                <button id="close-settings" class="close-btn" title="关闭">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="settings-intro">请配置 Nano Banana Pro API Key 以使用图像生成功能。</p>
+
+                <div class="form-group">
+                    <label for="api-key-input">Nano Banana Pro API Key <span class="required">*</span></label>
+                    <input type="password" id="api-key-input" placeholder="粘贴你的 API Key 到这里">
+                    <small class="help-text">
+                        📝 获取 API Key: <a href="https://kie.ai/api-key" target="_blank" rel="noopener">https://kie.ai/api-key</a>
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-settings" class="secondary-btn">取消</button>
+                <button id="save-settings" class="primary-btn">💾 保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示容器 -->
+    <div id="toast-container"></div>
+
+    <!-- 加载脚本 -->
+    <script src="data/theme-templates.js"></script>
+    <script src="data/vocabulary-database.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="js/prompt-generator.js"></script>
+    <script src="js/vocabulary.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
